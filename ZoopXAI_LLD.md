@@ -145,26 +145,27 @@ sequenceDiagram
 
 ```mermaid
 sequenceDiagram
-    participant Execute_Task as Notebook Execute Task
-    participant Terraform_Adapter as Python Tool
-    participant Shell_Runner as Subprocess Runner
-    participant GCS_Bucket as Terraform State Backend
+  participant Execute_Task as Notebook Execute Task
+  participant Terraform_Adapter as Python Tool
+  participant Shell_Runner as Subprocess Runner
+  participant GCS_Bucket as Terraform State Backend
 
-    Execute_Task->>+Terraform_Adapter: run_terraform_plan(module, vars)
-    Terraform_Adapter->>+Shell_Runner: execute("terraform init")
-    Shell_Runner-->>-Terraform_Adapter: return init_success
-    Terraform_Adapter->>+Shell_Runner: execute("terraform plan -out=tfplan -detailed-exitcode")
-    Shell_Runner-->>-Terraform_Adapter: return plan_output, exit_code
-    Terraform_Adapter->>+GCS_Bucket: upload("tfplan")
-    Note over Terraform_Adapter: Plan is parsed for safety checks (no destructive changes unless explicitly allowed).
-    Terraform_Adapter-->>-Execute_Task: return {plan_url, changes_detected}
-    Note over Execute_Task: Human reviews plan URL as part of approval.
-    Execute_Task->>+Terraform_Adapter: apply_terraform_plan(plan_url)
-    Terraform_Adapter->>+GCS_Bucket: download("tfplan")
-    Terraform_Adapter->>+Shell_Runner: execute("terraform apply tfplan")
-    Shell_Runner-->>-Terraform_Adapter: return apply_logs
-    Terraform_Adapter-->>-Execute_Task: return {status: "success", logs: apply_logs}
-    deactivate Terraform_Adapter
+  Execute_Task->>Terraform_Adapter: run_terraform_plan(module, vars)
+  Terraform_Adapter->>Shell_Runner: execute("terraform init")
+  Shell_Runner-->>Terraform_Adapter: return init_success
+  Terraform_Adapter->>Shell_Runner: execute("terraform plan -out=tfplan -detailed-exitcode")
+  Shell_Runner-->>Terraform_Adapter: return plan_output, exit_code
+  Terraform_Adapter->>GCS_Bucket: upload("tfplan")
+  GCS_Bucket-->>Terraform_Adapter: return upload_ok
+  Note over Terraform_Adapter: Plan is parsed for safety checks (no destructive changes unless explicitly allowed).
+  Terraform_Adapter-->>Execute_Task: return {plan_url, changes_detected}
+  Note over Execute_Task: Human reviews plan URL as part of approval.
+  Execute_Task->>Terraform_Adapter: apply_terraform_plan(plan_url)
+  Terraform_Adapter->>GCS_Bucket: download("tfplan")
+  GCS_Bucket-->>Terraform_Adapter: return download_ok
+  Terraform_Adapter->>Shell_Runner: execute("terraform apply tfplan")
+  Shell_Runner-->>Terraform_Adapter: return apply_logs
+  Terraform_Adapter-->>Execute_Task: return {status: "success", logs: apply_logs}
 ```
 
 ### Safety checks
