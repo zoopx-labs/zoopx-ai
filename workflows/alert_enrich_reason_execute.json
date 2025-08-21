@@ -1,0 +1,8 @@
+{
+  "name": "zoopx-agentops-workflow",
+  "tasks": [
+    { "task_key": "enrich", "notebook_path": "/Repos/zoopx/notebooks/enrich", "timeout_seconds": 900 },
+    { "task_key": "reason", "depends_on": [{"task_key": "enrich"}], "notebook_path": "/Repos/zoopx/notebooks/reason", "timeout_seconds": 900 },
+    { "task_key": "execute", "depends_on": [{"task_key": "reason"}], "notebook_path": "/Repos/zoopx/notebooks/execute", "timeout_seconds": 1800 }
+  ]
+}

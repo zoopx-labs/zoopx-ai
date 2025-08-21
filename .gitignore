@@ -1,0 +1,19 @@
+# Databricks & Python
+.DS_Store
+*.log
+.env
+.secrets/*
+# Databricks local state/cache
+.dbc*
+.ipynb_checkpoints/
+.notebook_cache/
+# Python
+__pycache__/
+*.pyc
+.venv/
+# VS Code
+.vscode/
+# Terraform/Plans (if any)
+*.tfstate
+*.tfstate.*
+*.tfplan

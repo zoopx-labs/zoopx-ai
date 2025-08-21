@@ -1,0 +1,11 @@
+{
+  "name": "zoopx-telemetry-dlt",
+  "edition": "ADVANCED",
+  "photon": true,
+  "libraries": [],
+  "configuration": {
+    "pipelines.autoOptimize.zOrderCols": "validator_id, ts",
+    "pipelines.useNotifications": "true",
+    "pipelines.inferColumnTypes": "true"
+  }
+}
